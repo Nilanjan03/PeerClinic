@@ -8,7 +8,7 @@ PeerClinic is a zero-dependency full-stack **Node.js + WebSocket + WebRTC** hosp
 
 | Member | Role & Contributions |
 | Nilanjan Das  590021872 | System architecture, Node.js REST API & WebSocket signaling server (`server.js`), Host Control Center (24-hour sitting adjustment, Doctor Late rescheduling, direct patient links), Doctor Portal (Current/Upcoming/Previous queues, Leave & Rejoin, Skip/Continue), Patient Portal auto check-in & live queue notifications, WebRTC audio/video fixes, photo/video sharing, and GitHub Pages static fallback (`public/app.js`). |
-| **[Team Member 2 — if any]** | *[Add UI/testing/documentation responsibilities here, or remove if solo project]* |
+| **[Team Member 2 — if any]** | 
 
 ---
 
