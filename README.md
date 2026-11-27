@@ -27,7 +27,8 @@ PeerClinic is a zero-dependency full-stack **Node.js + WebSocket + WebRTC** hosp
    - **24-Hour Daily Sitting Adjustment & Doctor Late Sync:** Select a sitting doctor and adjust **Sit From (24h)**, **Sit To (24h)**, and **Slot** duration across the full 24 hours (`12:00 AM` – `12:00 AM End of Day`). Clicking **🔄 Sync Schedule** or **⏰ Doctor Late — Shift & Sync** shifts all waiting appointments automatically and pushes live updates to patients.
    - **Create Patient Schedule & Direct Links:** Book patients with name, WhatsApp/phone number, and symptoms. Under **Scheduled Patients & Direct Reschedule Links**, the host can adjust any late appointment time individually, copy a patient's direct join link (`?appointment=<id>`), or open a pre-filled WhatsApp message (**💬 Send Link**).
 
-![Hospital Host Control Center](./screenshots/host-portal.png)
+![Hospital Host Control Center](<img width="1920" height="1200" alt="Screenshot 2026-11-27 233557" src="https://github.com/user-attachments/assets/ab66823c-ed7d-493c-bd53-1a061ed2f9e4" />
+)
 
 2. **Doctor Portal (`?doctor_room=<doctorId>`)**
    - Doctors open their single reusable link (via **Open Doctor Portal** or **🔗 Copy Doctor Portal Link**). Their camera/mic initializes automatically.
@@ -36,13 +37,15 @@ PeerClinic is a zero-dependency full-stack **Node.js + WebSocket + WebRTC** hosp
    - Click **▶ Start First / Next Call** to start the consultation and automatically alert remaining upcoming patients.
    - Use **💬 Chat**, **🚪 Leave** (pauses call so the doctor can rejoin anytime with the same link), **⏭ Skip**, **✅ Continue to Next Meeting**, and **📎 Share Photo / Video**.
 
-![Doctor Portal](./screenshots/doctor-portal.png)
+![Doctor Portal](<img width="1920" height="1200" alt="Screenshot 2026-11-27 233614" src="https://github.com/user-attachments/assets/546734e6-0d0e-48c7-ae77-2b6264702a25" />
+)
 
 3. **Patient Portal (Public URL / `?patient=1` / `?appointment=<id>`)**
    - Patients enter their WhatsApp phone number or name in **🔍 Check My Schedule** (`GET /api/patient/lookup`) or open their direct `?appointment=<id>` link.
    - In the Waiting Room, camera preview turns on automatically, patients receive live **Schedule Alert** banners/chimes when the doctor begins or shifts timings, and both sides can upload medical photos/videos (`POST /api/appointments/:id/media`) before, during, or after the call.
 
-![Patient Portal](./screenshots/patient-portal.png)
+![Patient Portal](<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/b640cc42-69d6-479f-a614-a9bef94ac090" />
+)
 
 ### Run Locally
 Requires **Node.js 18+** (tested on Node v24; zero `npm install` needed):
