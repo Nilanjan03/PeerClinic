@@ -1,0 +1,10 @@
+{
+  "name": "peerclinic",
+  "version": "1.0.0",
+  "description": "Multi-specialty hospital appointment & 1-on-1 WebRTC video consultation platform with Node.js backend.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

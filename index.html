@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeerClinic — Hospital Appointments, Video &amp; Media</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">🏥 <strong>PeerClinic</strong> <span id="mode-badge" class="badge">Hospital Portal</span></div>
+      <div id="host-topbar-actions" class="btn-group" hidden>
+        <span class="badge badge-success">Host Control Mode</span>
+        <form id="backend-connect-form" class="btn-group" hidden>
+          <input id="backend-url-input" type="url" style="width:230px" placeholder="Live Server HTTPS URL (optional)" />
+          <button class="btn btn-primary btn-sm" type="submit">Connect Server</button>
+        </form>
+        <a id="open-patient-view-btn" class="btn btn-ghost btn-sm" href="?patient=1">Patient View</a>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <!-- PATIENT PORTAL -->
+    <section id="view-patient" class="card" hidden>
+      <!-- Patient Check-In / Public Info -->
+      <div id="pat-public-info">
+        <div class="box call-hospital-box">
+          <h1>🏥 PeerClinic Patient Portal</h1>
+          <p class="muted">
+            Book your appointment by calling or messaging the hospital host. Once scheduled, enter your phone number or name below to receive <strong>automatic live queue notifications</strong> when the doctor starts!
+          </p>
+
+          <form id="pat-lookup-form" class="chat-row" style="margin-top:12px;max-width:520px">
+            <input id="pat-lookup-input" type="text" maxlength="60" placeholder="Enter your Phone No. or Name to check schedule…" required />
+            <button class="btn btn-teal btn-sm" type="submit">🔍 Check My Schedule</button>
+          </form>
+
+          <div class="btn-group" style="margin-top:12px">
+            <a id="call-hospital-link" class="btn btn-ghost btn-sm" href="#">📞 Call Hospital Desk</a>
+            <a id="wa-hospital-link" class="btn btn-success btn-sm" target="_blank" rel="noopener" href="#">💬 Message Hospital on WhatsApp</a>
+          </div>
+        </div>
+
+        <h2 style="margin-top:18px">🩺 Doctors Sitting Today</h2>
+        <div class="row-between">
+          <p class="muted">Live schedule managed by the hospital host.</p>
+          <select id="specialty-filter" class="filter-select">
+            <option value="ALL">All Specialties</option>
+          </select>
+        </div>
+        <ul id="doctors-grid" class="doctors-grid"></ul>
+      </div>
+
+      <!-- Patient Waiting Room (Auto-notified when Doctor starts!) -->
+      <div id="pat-waiting" class="box" hidden>
+        <div class="row-between">
+          <h2>⏳ Your Scheduled Appointment</h2>
+          <button id="pat-switch-btn" class="btn btn-ghost btn-sm" type="button">Switch Patient</button>
+        </div>
+
+        <div id="pat-notify-banner" class="notify-banner" hidden>
+          <strong id="pat-notify-text">Waiting for doctor to start clinic…</strong>
+        </div>
+
+        <p id="pat-wait-details" style="font-size:1.05rem;font-weight:600"></p>
+        <p class="muted">
+          Camera preview is active locally below. You will connect automatically when it is your turn.
+        </p>
+
+        <div class="grid-2" style="margin-top:12px">
+          <div>
+            <div class="video-box">
+              <video id="pat-wait-preview" autoplay muted playsinline></video>
+              <p id="pat-wait-cam-msg" class="video-msg">Opening your camera &amp; mic…</p>
+            </div>
+            <button id="pat-wait-cam-btn" class="btn btn-teal btn-sm" type="button" style="margin-top:8px">📷 Enable Camera &amp; Mic</button>
+          </div>
+
+          <div class="box">
+            <div class="row-between">
+              <h3>📎 Upload Reports / Photos / Videos</h3>
+              <label class="btn btn-primary btn-sm file-btn">
+                + Upload Photo / Video
+                <input id="pat-wait-media-input" type="file" accept="image/*,video/*" hidden />
+              </label>
+            </div>
+            <p class="muted">Share X-rays, prescriptions, or symptom videos with your doctor before the call starts.</p>
+            <ul id="pat-wait-media-gallery" class="media-grid"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Live 1-on-1 Video Consultation -->
+      <div id="pat-call" class="box" hidden>
+        <div class="row-between">
+          <h2>📹 Live Consultation with <span id="pat-call-doc">Doctor</span></h2>
+          <span id="pat-rtc-status" class="badge badge-success">Connecting video…</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="video-box">
+              <video id="pat-remote-video" autoplay playsinline></video>
+              <video id="pat-local-video" class="pip" autoplay muted playsinline></video>
+              <p id="pat-video-msg" class="video-msg">Connecting video…</p>
+            </div>
+
+            <div class="btn-group" style="margin:10px 0">
+              <button id="pat-cam-btn" class="btn btn-teal btn-sm" type="button">📷 Camera &amp; Mic</button>
+              <button id="pat-cam-toggle-btn" class="btn btn-ghost btn-sm" type="button" hidden>📹 Video On</button>
+              <button id="pat-mute-btn" class="btn btn-ghost btn-sm" type="button" hidden>🎙 Mute</button>
+              <button id="pat-sound-btn" class="btn btn-warning btn-sm" type="button" hidden>🔊 Enable Sound</button>
+              <button id="pat-toggle-chat-btn" class="btn btn-primary btn-sm" type="button">💬 Chat</button>
+              <label class="btn btn-secondary btn-sm file-btn">
+                📎 Share Photo / Video
+                <input id="pat-call-media-input" type="file" accept="image/*,video/*" hidden />
+              </label>
+            </div>
+
+            <div id="pat-chat-panel" class="chat-panel">
+              <ul id="pat-chat" class="chat-list"></ul>
+              <form id="pat-chat-form" class="chat-row">
+                <input id="pat-chat-input" type="text" placeholder="Message doctor…" />
+                <button class="btn btn-primary btn-sm" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="box">
+            <h3>🖼️ Shared Photos &amp; Videos</h3>
+            <ul id="pat-call-media-gallery" class="media-grid"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Finished / Skipped -->
+      <div id="pat-done" class="box" hidden>
+        <h2 id="pat-done-title">✅ Appointment Completed</h2>
+        <p id="pat-done-msg" class="muted"></p>
+        <h3>🖼️ Shared Consultation Photos &amp; Videos</h3>
+        <ul id="pat-done-media-gallery" class="media-grid"></ul>
+        <button id="pat-done-back-btn" class="btn btn-ghost btn-sm" type="button" style="margin-top:12px">Back to Patient Portal</button>
+      </div>
+    </section>
+
+    <!-- HOST / DOCTOR PORTAL -->
+    <section id="view-host" class="card" hidden>
+      <!-- Host Control Center (Host ONLY creates schedule; no manual link sending!) -->
+      <div id="host-dashboard">
+        <div class="row-between">
+          <div>
+            <h1>🏥 Hospital Host Control Center</h1>
+            <p class="muted">Create the doctor &amp; patient schedule here. Patients get automatic notifications when the doctor begins.</p>
+          </div>
+          <form id="hospital-phone-form" class="btn-group">
+            <input id="hospital-phone-input" type="tel" style="width:170px" placeholder="Hospital Phone" />
+            <button class="btn btn-ghost btn-sm" type="submit">Save Contact</button>
+          </form>
+        </div>
+
+        <div class="grid-2">
+          <!-- Add / Edit Doctor -->
+          <div class="box">
+            <h2 id="doc-form-heading">➕ Add / Edit Doctor</h2>
+            <form id="add-doc-form" class="stack">
+              <input id="edit-doc-id" type="hidden" value="" />
+              <div class="grid-2">
+                <input id="doc-name" type="text" maxlength="50" placeholder="Doctor Name (e.g. Dr. Mehta)" required />
+                <input id="doc-whatsapp" type="tel" maxlength="20" placeholder="Doctor Phone (optional)" />
+              </div>
+
+              <select id="doc-specialty">
+                <option value="Ortho (Orthopedic)">Ortho (Orthopedic)</option>
+                <option value="Neuro (Neurologist)">Neuro (Neurologist)</option>
+                <option value="Cardiologist">Cardiologist</option>
+                <option value="ENT">ENT</option>
+                <option value="General Physician">General Physician</option>
+                <option value="Dermatologist">Dermatologist</option>
+                <option value="Pediatrician">Pediatrician</option>
+                <option value="Gynecologist &amp; Obstetrician">Gynecologist &amp; Obstetrician</option>
+                <option value="Ophthalmologist (Eye)">Ophthalmologist (Eye)</option>
+                <option value="Dentist">Dentist</option>
+                <option value="Psychiatrist">Psychiatrist</option>
+                <option value="Pulmonologist (Lungs)">Pulmonologist (Lungs)</option>
+                <option value="Gastroenterologist">Gastroenterologist</option>
+                <option value="Urologist">Urologist</option>
+                <option value="Nephrologist (Kidney)">Nephrologist (Kidney)</option>
+                <option value="Endocrinologist (Diabetes/Hormone)">Endocrinologist (Diabetes/Hormone)</option>
+                <option value="Oncologist">Oncologist</option>
+                <option value="Physiotherapist">Physiotherapist</option>
+                <option value="Radiologist">Radiologist</option>
+                <option value="General Surgeon">General Surgeon</option>
+                <option value="Custom">Other Specialty…</option>
+              </select>
+
+              <input id="doc-custom-spec" type="text" maxlength="40" placeholder="Type custom specialty…" hidden />
+
+              <p class="muted" style="margin:0">Daily sitting hours (24 Hours) and late reschedules are adjusted directly in the Schedule panel.</p>
+
+              <label class="checkbox-row">
+                <input id="doc-sitting" type="checkbox" checked />
+                <span>Doctor is sitting today</span>
+              </label>
+
+              <div class="btn-group">
+                <button id="save-doc-btn" class="btn btn-primary" type="submit">Save Doctor</button>
+                <button id="cancel-doc-edit-btn" class="btn btn-ghost" type="button" hidden>Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Host Schedule Creator (Zero manual link sending!) -->
+          <div class="box">
+            <h2>📅 Create Patient Schedule</h2>
+            <p class="muted">Add patients who called or messaged. They receive automatic live notifications when the doctor starts.</p>
+
+            <form id="host-schedule-form" class="stack">
+              <label>Select Sitting Doctor
+                <select id="sched-doctor" required></select>
+              </label>
+
+              <div class="box" style="padding:10px 12px;background:#0a1222">
+                <div class="row-between" style="margin-bottom:8px">
+                  <strong>🕒 Daily Sitting Adjustment (24 Hours)</strong>
+                  <div class="btn-group">
+                    <button id="sched-sync-sitting-btn" class="btn btn-primary btn-sm" type="button">🔄 Sync Schedule</button>
+                    <button id="sched-late-sync-btn" class="btn btn-warning btn-sm" type="button">⏰ Doctor Late — Shift &amp; Sync</button>
+                  </div>
+                </div>
+                <div class="grid-3">
+                  <label>Sit From (24h)
+                    <select id="sched-sit-start"></select>
+                  </label>
+                  <label>Sit To (24h)
+                    <select id="sched-sit-end"></select>
+                  </label>
+                  <label>Slot
+                    <select id="sched-slot-min">
+                      <option value="15">15 min</option>
+                      <option value="20">20 min</option>
+                      <option value="30" selected>30 min</option>
+                      <option value="45">45 min</option>
+                      <option value="60">60 min</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <label>Select Open Time Slot
+                <select id="sched-slot" required></select>
+              </label>
+              <p id="sched-sync-hint" class="muted" style="margin:0"></p>
+              <div class="grid-2">
+                <input id="sched-name" type="text" maxlength="50" placeholder="Patient Name *" required />
+                <input id="sched-wa" type="tel" maxlength="20" placeholder="Patient Phone/WhatsApp *" required />
+              </div>
+              <input id="sched-reason" type="text" maxlength="160" placeholder="Reason / Symptoms *" required />
+              <button class="btn btn-success" type="submit">📅 Save to Schedule</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Scheduled Patients & Direct Links (for late / rescheduled appointments) -->
+        <div class="box" style="margin-top:16px">
+          <div class="row-between">
+            <div>
+              <h2>⏰ Scheduled Patients &amp; Direct Reschedule Links</h2>
+              <p class="muted">Adjust any late appointment time across 24 hours and directly copy or send the patient's join link.</p>
+            </div>
+            <span id="host-sched-doctor-label" class="badge"></span>
+          </div>
+          <ul id="host-scheduled-list" class="list"></ul>
+        </div>
+
+        <!-- Duty Schedule Roster -->
+        <div class="box" style="margin-top:16px">
+          <div class="row-between">
+            <div>
+              <h2>👩‍⚕️ Hospital Doctors — Duty Schedule</h2>
+              <p class="muted">Edit which doctors sit today or open a doctor's portal.</p>
+            </div>
+            <button id="seed-all-btn" class="btn btn-ghost btn-sm" type="button">✨ Load All Specialties</button>
+          </div>
+          <ul id="doc-roster-list" class="list"></ul>
+        </div>
+      </div>
+
+      <!-- DOCTOR PORTAL: Current / Upcoming / Previous Scheduled Calls + Video + Chat + Media Sharing -->
+      <div id="doc-console" hidden>
+        <div class="row-between">
+          <div>
+            <span id="con-spec" class="badge">Specialty</span>
+            <h2 id="con-title">Doctor Portal</h2>
+            <p id="con-hours" class="muted"></p>
+          </div>
+          <div class="btn-group">
+            <button id="copy-doc-link-btn" class="btn btn-teal btn-sm" type="button">🔗 Copy Doctor Portal Link</button>
+            <button id="doc-back-btn" class="btn btn-ghost btn-sm" type="button">← Hospital Control</button>
+          </div>
+        </div>
+
+        <form id="doc-sitting-form" class="box" style="margin-bottom:14px;padding:12px 16px">
+          <div class="row-between">
+            <div>
+              <strong>🕒 Doctor Sitting Hours &amp; Schedule Sync</strong>
+              <p class="muted" style="margin:2px 0 0">Update when you sit from — waiting patient appointment timings sync automatically.</p>
+            </div>
+            <div class="btn-group">
+              <label style="flex-direction:row;align-items:center;gap:6px">From (24h)
+                <select id="con-start-time" style="width:140px"></select>
+              </label>
+              <label style="flex-direction:row;align-items:center;gap:6px">To (24h)
+                <select id="con-end-time" style="width:155px"></select>
+              </label>
+              <button class="btn btn-primary btn-sm" type="submit">🔄 Sync Timings</button>
+              <button id="doc-sit-now-btn" class="btn btn-teal btn-sm" type="button">🪑 Sit Now</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="grid-2">
+          <!-- Left: Current, Upcoming & Previous Scheduled Calls -->
+          <div class="stack">
+            <!-- CURRENT PATIENT -->
+            <div class="box current-call-box">
+              <div class="row-between">
+                <h3>🟢 Current Patient</h3>
+                <button id="call-next-btn" class="btn btn-success btn-sm" type="button">▶ Start First / Next Call</button>
+              </div>
+
+              <div id="doc-active-banner" hidden>
+                <p id="doc-active-info" style="font-weight:700;margin:0 0 8px"></p>
+                <div class="btn-group">
+                  <button id="doc-toggle-chat-btn" class="btn btn-primary btn-sm" type="button">💬 Chat</button>
+                  <button id="doc-leave-call-btn" class="btn btn-secondary btn-sm" type="button">🚪 Leave</button>
+                  <button id="skip-next-btn" class="btn btn-warning btn-sm" type="button">⏭ Skip</button>
+                  <button id="done-next-btn" class="btn btn-success btn-sm" type="button">✅ Continue to Next Meeting</button>
+                </div>
+              </div>
+              <p id="doc-no-active-msg" class="muted">No active consultation right now. Click "Start First / Next Call" to begin and auto-notify upcoming patients.</p>
+            </div>
+
+            <!-- UPCOMING PATIENTS -->
+            <div class="box">
+              <h3>🕒 Upcoming Scheduled Calls (<span id="upcoming-count">0</span>)</h3>
+              <ul id="doc-upcoming-list" class="list"></ul>
+            </div>
+
+            <!-- PREVIOUS PATIENTS -->
+            <div class="box">
+              <h3>📁 Previous Patients (<span id="previous-count">0</span>)</h3>
+              <ul id="doc-previous-list" class="list"></ul>
+            </div>
+          </div>
+
+          <!-- Right: Live Video + Toggleable Chat + Shared Photos & Videos -->
+          <div class="stack">
+            <div class="box">
+              <div class="row-between">
+                <h3>📹 Video Consultation</h3>
+                <span id="doc-rtc-status" class="badge">Idle</span>
+              </div>
+
+              <div class="video-box">
+                <video id="doc-remote-video" autoplay playsinline></video>
+                <video id="doc-local-video" class="pip" autoplay muted playsinline></video>
+                <p id="doc-video-msg" class="video-msg">Your camera opens automatically. Click "Start First / Next Call" to connect.</p>
+              </div>
+
+              <div class="btn-group" style="margin:10px 0">
+                <button id="doc-cam-btn" class="btn btn-secondary btn-sm" type="button">📷 Camera &amp; Mic</button>
+                <button id="doc-cam-toggle-btn" class="btn btn-ghost btn-sm" type="button" hidden>📹 Video On</button>
+                <button id="doc-mute-btn" class="btn btn-ghost btn-sm" type="button" hidden>🎙 Mute</button>
+                <button id="doc-sound-btn" class="btn btn-warning btn-sm" type="button" hidden>🔊 Enable Sound</button>
+                <button id="doc-chat-btn-2" class="btn btn-primary btn-sm" type="button">💬 Chat</button>
+                <label class="btn btn-teal btn-sm file-btn">
+                  📎 Share Photo / Video
+                  <input id="doc-media-input" type="file" accept="image/*,video/*" hidden />
+                </label>
+              </div>
+
+              <div id="doc-chat-panel" class="chat-panel">
+                <ul id="doc-chat" class="chat-list"></ul>
+                <form id="doc-chat-form" class="chat-row">
+                  <input id="doc-chat-input" type="text" placeholder="Send advice or prescription note…" />
+                  <button class="btn btn-primary btn-sm" type="submit">Send</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="box">
+              <h3>🖼️ Shared Photos &amp; Videos (Current Patient)</h3>
+              <ul id="doc-media-gallery" class="media-grid"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor Left Call / Rejoin Screen -->
+      <div id="doc-left-box" class="box" hidden>
+        <h2 id="doc-left-title">🚪 You Left the Meeting</h2>
+        <p class="muted">
+          Your scheduled calls and current patient stay saved. Rejoin anytime with the same Doctor Portal link.
+        </p>
+        <div class="btn-group" style="margin-top:12px">
+          <button id="doc-rejoin-btn" class="btn btn-primary" type="button">🎥 Rejoin Meeting Room</button>
+          <button id="doc-left-copy-btn" class="btn btn-teal btn-sm" type="button">🔗 Copy Doctor Portal Link</button>
+          <button id="doc-left-host-btn" class="btn btn-ghost btn-sm" type="button">← Hospital Control</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
